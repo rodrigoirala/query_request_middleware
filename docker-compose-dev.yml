@@ -1,0 +1,30 @@
+#para hacer funcionar la red virtual, a la que se encuentran enlazados los container, primero hay que correr el siguiente comando en el host: 
+#docker network create --gateway 172.16.0.1 --subnet 172.16.0.0/24 token_net
+
+version: '2'
+
+networks:
+  risminet:
+    external: true
+
+services:
+  
+  rest-to-amqp:
+    image: keymetrics/pm2:latest-stretch
+    restart: unless-stopped
+    container_name: rest-to-amqp
+    working_dir: /home/node/ResQueriesToQueue/
+    volumes:
+    - ./:/home/node/ResQueriesToQueue/
+    ports:
+    - "3003:3003"
+    - "9229:9229"
+    networks:
+      risminet:
+        ipv4_address: 172.30.0.3
+    environment:
+      NODE_ENV: development
+    command: "sleep infinity"
+    #command: "pm2-runtime start pm2_apps.json  --env development"
+
+  
